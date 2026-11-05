@@ -24,6 +24,7 @@ class ConfigurableInfo extends \Magento\Payment\Block\ConfigurableInfo
     private const FIELD_LABELS = [
         'payment_id' => 'Payment ID',
         'charge_id' => 'Charge ID',
+        'partner_bill_id' => 'Bill ID',
         'threed_secure_id' => '3DS ID',
         'charge_link' => 'View on PagBank',
         'status' => 'Status',

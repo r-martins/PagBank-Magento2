@@ -46,6 +46,7 @@ class PaymentDetailsHandler implements HandlerInterface
         $detector = $this->config->getPartnerDetector($storeId);
         $isSandbox = $detector->isSandbox();
 
+        $billId = isset($response['partner_bill_id']) ? (string) $response['partner_bill_id'] : '';
         $data = [
             'payment_id' => $response['id'],
             'charge_id' => $charges['id'],
@@ -54,8 +55,15 @@ class PaymentDetailsHandler implements HandlerInterface
             'connect_key_fp' => $detector->fingerprint(),
             'is_sandbox' => $isSandbox,
         ];
+        if ($billId !== '') {
+            $data['partner_bill_id'] = $billId;
+        }
 
-        $chargeLink = $this->branding->withDetector($detector)->adminChargeUrl((string) $data['charge_id'], $isSandbox);
+        $chargeLink = $this->branding->withDetector($detector)->adminPortalUrl(
+            $billId !== '' ? $billId : null,
+            isset($data['charge_id']) ? (string) $data['charge_id'] : null,
+            $isSandbox
+        );
         if ($chargeLink) {
             $data['charge_link'] = $chargeLink;
         }

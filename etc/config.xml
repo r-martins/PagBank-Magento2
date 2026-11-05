@@ -49,8 +49,8 @@
                 <installments_options>buyer</installments_options>
                 <cctypes_pagbank_mapper><![CDATA[{"AE":"AMEX","AU":"AURA","DI":"DISCOVER","DN":"DINERS","ELO":"ELO","HC":"HIPERCARD","MC":"MASTERCARD","VI":"VISA"}]]></cctypes_pagbank_mapper>
                 <cctypes>AE,AU,DI,DN,ELO,HC,MC,MI,VI,unknown</cctypes>
-                <paymentInfoKeys>is_sandbox,payment_id,charge_id,brand,cc_owner,cc_last_4,installments,charge_link,authorization_code,nsu,threed_secure_id</paymentInfoKeys>
-                <privateInfoKeys>is_sandbox,payment_id,charge_id,charge_link,status,authorization_code,nsu,threed_secure_id</privateInfoKeys>
+                <paymentInfoKeys>is_sandbox,payment_id,charge_id,partner_bill_id,brand,cc_owner,cc_last_4,installments,charge_link,authorization_code,nsu,threed_secure_id</paymentInfoKeys>
+                <privateInfoKeys>is_sandbox,payment_id,charge_id,partner_bill_id,charge_link,status,authorization_code,nsu,threed_secure_id</privateInfoKeys>
                 <allowspecific>1</allowspecific>
                 <specificcountry>BR</specificcountry>
             </ricardomartins_pagbank_cc>
@@ -59,8 +59,8 @@
                 <model>RicardoMartinsPagBankCcVaultFacade</model>
                 <title>PagBank Stored Credit Card</title>
                 <group>ricardomartins_pagbank_group</group>
-                <paymentInfoKeys>is_sandbox,payment_id,charge_id,brand,cc_owner,cc_last_4,installments,charge_link,authorization_code,nsu</paymentInfoKeys>
-                <privateInfoKeys>is_sandbox,payment_id,charge_id,charge_link,status,authorization_code,nsu</privateInfoKeys>
+                <paymentInfoKeys>is_sandbox,payment_id,charge_id,partner_bill_id,brand,cc_owner,cc_last_4,installments,charge_link,authorization_code,nsu</paymentInfoKeys>
+                <privateInfoKeys>is_sandbox,payment_id,charge_id,partner_bill_id,charge_link,status,authorization_code,nsu</privateInfoKeys>
             </ricardomartins_pagbank_cc_vault>
             <ricardomartins_pagbank_boleto>
                 <active>0</active>
@@ -85,8 +85,8 @@
                 <can_accept_payment>0</can_accept_payment>
                 <can_fetch_transaction_info>1</can_fetch_transaction_info>
                 <can_fetch_transaction_information>1</can_fetch_transaction_information>
-                <paymentInfoKeys>is_sandbox,payment_id,charge_link,expiration_date,payment_link_boleto_pdf,payment_link_boleto_image,payment_text_boleto</paymentInfoKeys>
-                <privateInfoKeys>is_sandbox,payment_id,charge_link</privateInfoKeys>
+                <paymentInfoKeys>is_sandbox,payment_id,charge_id,partner_bill_id,charge_link,expiration_date,payment_link_boleto_pdf,payment_link_boleto_image,payment_text_boleto</paymentInfoKeys>
+                <privateInfoKeys>is_sandbox,payment_id,charge_id,partner_bill_id,charge_link</privateInfoKeys>
                 <allowspecific>1</allowspecific>
                 <specificcountry>BR</specificcountry>
                 <instruction_line_one>Seu pedido só será processado após o pagamento.</instruction_line_one>
@@ -110,8 +110,8 @@
                 <can_fetch_transaction_info>1</can_fetch_transaction_info>
                 <can_fetch_transaction_information>1</can_fetch_transaction_information>
                 <qr_code_expiration>+1 day</qr_code_expiration>
-                <paymentInfoKeys>is_sandbox,payment_id,expiration_date,payment_link_qrcode,payment_text_pix</paymentInfoKeys>
-                <privateInfoKeys>is_sandbox,payment_id</privateInfoKeys>
+                <paymentInfoKeys>is_sandbox,payment_id,charge_id,partner_bill_id,charge_link,expiration_date,payment_link_qrcode,payment_text_pix</paymentInfoKeys>
+                <privateInfoKeys>is_sandbox,payment_id,charge_id,partner_bill_id,charge_link</privateInfoKeys>
                 <allowspecific>1</allowspecific>
                 <specificcountry>BR</specificcountry>
             </ricardomartins_pagbank_pix>

@@ -8,7 +8,7 @@ namespace RicardoMartins\PagBank\Model\System\Config;
  */
 class VindiAdminNotes
 {
-    public const SALES_SETTINGS_URL = 'https://intermediador.yapay.com.br/settings/sales';
+    public const SALES_SETTINGS_URL = 'https://portal.vindi.com.br/pt-br/settings/sales';
 
     public static function visualExpiryNote(string $methodLabel): string
     {
@@ -16,13 +16,21 @@ class VindiAdminNotes
 
         return '<em>Obs.: o valor acima é apenas visual. A real validade do '
             . $label
-            . ' é configurada <a href="' . self::SALES_SETTINGS_URL . '" target="_blank" rel="noopener noreferrer">aqui</a>.</em>';
+            . ' é configurada <a href="' . self::SALES_SETTINGS_URL . '" target="_blank" rel="noopener noreferrer">aqui</a> '
+            . '(Portal Vindi).</em>';
     }
 
     public static function boletoInstructionsNote(): string
     {
         return 'As linhas de instrução e logo podem ser configuradas '
             . '<a href="' . self::SALES_SETTINGS_URL . '" target="_blank" rel="noopener noreferrer">aqui</a> '
-            . '(Configurações &gt; Transação de Vendas).';
+            . '(Portal Vindi).';
+    }
+
+    public static function softDescriptorNote(): string
+    {
+        return 'Com Connect Key Vindi, o nome na fatura é configurado no '
+            . '<a href="' . self::SALES_SETTINGS_URL . '" target="_blank" rel="noopener noreferrer">Portal Vindi</a> '
+            . '(Configurações → Métodos de Pagamento → Cartão de Crédito).';
     }
 }
