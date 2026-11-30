@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Sales\Model\ResourceModel\Order\Grid\Collection">
+        <plugin name="ricardomartins_pagbank_hide_abandoned_checkout_pb"
+                type="RicardoMartins\PagBank\Plugin\Sales\Order\Grid\HideAbandonedCheckoutPb"/>
+    </type>
+    <type name="Magento\Backend\Model\Menu\Config">
+        <plugin name="ricardomartins_pagbank_hide_packages_menu"
+                type="RicardoMartins\PagBank\Plugin\Backend\Menu\HidePackagesWhenCheckoutPbDisabled"/>
+    </type>
+</config>

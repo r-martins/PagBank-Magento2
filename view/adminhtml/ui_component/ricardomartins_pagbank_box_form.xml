@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">ricardomartins_pagbank_box_form.box_form_data_source</item>
+        </item>
+        <item name="label" xsi:type="string" translate="true">Package Information</item>
+        <item name="template" xsi:type="string">templates/form/collapsible</item>
+    </argument>
+    <settings>
+        <buttons>
+            <button name="back" class="RicardoMartins\PagBank\Block\Adminhtml\Box\Edit\BackButton"/>
+            <button name="delete" class="RicardoMartins\PagBank\Block\Adminhtml\Box\Edit\DeleteButton"/>
+            <button name="save" class="RicardoMartins\PagBank\Block\Adminhtml\Box\Edit\SaveButton"/>
+        </buttons>
+        <namespace>ricardomartins_pagbank_box_form</namespace>
+        <dataScope>data</dataScope>
+        <deps>
+            <dep>ricardomartins_pagbank_box_form.box_form_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="box_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_Ui/js/form/provider</item>
+            </item>
+        </argument>
+        <settings>
+            <submitUrl path="ricardomartins_pagbank/box/save"/>
+        </settings>
+        <dataProvider class="RicardoMartins\PagBank\Model\Box\DataProvider" name="box_form_data_source">
+            <settings>
+                <requestFieldName>box_id</requestFieldName>
+                <primaryFieldName>box_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <fieldset name="general">
+        <settings>
+            <label translate="true">General</label>
+        </settings>
+        <field name="box_id" formElement="input">
+            <settings>
+                <dataType>text</dataType>
+                <visible>false</visible>
+                <dataScope>box_id</dataScope>
+            </settings>
+        </field>
+        <field name="is_available" sortOrder="10" formElement="checkbox">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">1</item>
+                </item>
+            </argument>
+            <settings>
+                <dataType>boolean</dataType>
+                <label translate="true">Available</label>
+                <dataScope>is_available</dataScope>
+            </settings>
+            <formElements>
+                <checkbox>
+                    <settings>
+                        <valueMap>
+                            <map name="false" xsi:type="number">0</map>
+                            <map name="true" xsi:type="number">1</map>
+                        </valueMap>
+                        <prefer>toggle</prefer>
+                    </settings>
+                </checkbox>
+            </formElements>
+        </field>
+        <field name="reference" sortOrder="20" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="max_text_length" xsi:type="number">30</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Reference</label>
+                <dataScope>reference</dataScope>
+                <notice translate="true">Example: Caixa C08 Correios (max. 30 characters).</notice>
+            </settings>
+        </field>
+        <field name="outer_length" sortOrder="30" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="greater-than-equals-to" xsi:type="number">15</rule>
+                    <rule name="less-than-equals-to" xsi:type="number">100</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Length (cm)</label>
+                <dataScope>outer_length</dataScope>
+                <notice translate="true">Outer length (C). Limits: 15–100 cm.</notice>
+            </settings>
+        </field>
+        <field name="outer_width" sortOrder="40" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="greater-than-equals-to" xsi:type="number">10</rule>
+                    <rule name="less-than-equals-to" xsi:type="number">100</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Width (cm)</label>
+                <dataScope>outer_width</dataScope>
+                <notice translate="true">Outer width (L). Limits: 10–100 cm.</notice>
+            </settings>
+        </field>
+        <field name="outer_depth" sortOrder="50" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="greater-than-equals-to" xsi:type="number">1</rule>
+                    <rule name="less-than-equals-to" xsi:type="number">100</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Height (cm)</label>
+                <dataScope>outer_depth</dataScope>
+                <notice translate="true">Outer height (A). Limits: 1–100 cm.</notice>
+            </settings>
+        </field>
+        <field name="thickness" sortOrder="60" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">0.2</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="validate-greater-than-zero" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Cardboard thickness (cm)</label>
+                <dataScope>thickness</dataScope>
+                <notice translate="true">Used to derive inner dimensions. Typical single-wall: 0.2 cm.</notice>
+            </settings>
+        </field>
+        <field name="empty_weight" sortOrder="70" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-digits" xsi:type="boolean">true</rule>
+                    <rule name="validate-greater-than-zero" xsi:type="boolean">true</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Empty weight (g)</label>
+                <dataScope>empty_weight</dataScope>
+            </settings>
+        </field>
+        <field name="max_weight" sortOrder="80" formElement="input">
+            <settings>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="validate-digits" xsi:type="boolean">true</rule>
+                    <rule name="greater-than-equals-to" xsi:type="number">300</rule>
+                    <rule name="less-than-equals-to" xsi:type="number">10000</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Max weight (g)</label>
+                <dataScope>max_weight</dataScope>
+                <notice translate="true">Limits: 300 g – 10000 g.</notice>
+            </settings>
+        </field>
+        <field name="cost" sortOrder="90" formElement="input">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="default" xsi:type="number">0</item>
+                </item>
+            </argument>
+            <settings>
+                <validation>
+                    <rule name="validate-number" xsi:type="boolean">true</rule>
+                    <rule name="greater-than-equals-to" xsi:type="number">0</rule>
+                </validation>
+                <dataType>text</dataType>
+                <label translate="true">Package cost</label>
+                <dataScope>cost</dataScope>
+            </settings>
+        </field>
+    </fieldset>
+</form>

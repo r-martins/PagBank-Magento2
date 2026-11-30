@@ -1,0 +1,29 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+$payUrl = (string) $block->getData('checkout_pb_pay_url');
+$checkoutId = (string) $block->getData('checkout_pb_id');
+?>
+<?php if ($payUrl !== ''): ?>
+    <div class="checkout-pb-success-instructions">
+        <p><?= $block->escapeHtml(__('Your order was created. Finish the payment on the hosted Checkout PB page.')) ?></p>
+        <?php if ($checkoutId !== ''): ?>
+            <p><strong><?= $block->escapeHtml(__('Checkout ID')) ?>:</strong> <?= $block->escapeHtml($checkoutId) ?></p>
+        <?php endif; ?>
+        <p>
+            <a class="action primary" href="<?= $block->escapeUrl($payUrl) ?>" rel="noopener noreferrer">
+                <?= $block->escapeHtml(__('Continue to payment')) ?>
+            </a>
+        </p>
+    </div>
+    <script>
+        require([], function () {
+            setTimeout(function () {
+                window.location.replace(<?= /* @noEscape */ json_encode($payUrl) ?>);
+            }, 1500);
+        });
+    </script>
+<?php elseif ($checkoutId !== ''): ?>
+    <div class="checkout-pb-success-instructions">
+        <p><strong><?= $block->escapeHtml(__('Checkout ID')) ?>:</strong> <?= $block->escapeHtml($checkoutId) ?></p>
+    </div>
+<?php endif; ?>

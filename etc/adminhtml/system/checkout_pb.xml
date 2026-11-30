@@ -1,0 +1,216 @@
+<?xml version="1.0"?>
+<include xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_include.xsd">
+    <group id="ricardomartins_pagbank_checkout_pb" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+        <label>Checkout PB</label>
+        <comment>With Checkout PB your customer can pay on an external checkout focused on conversion, with shipping quotes and a friendly interface. Learn more at https://checkout.pbintegracoes.com/.</comment>
+        <field id="checkout_pb_mode" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Enable</label>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\CheckoutPbMode</source_model>
+            <comment model="RicardoMartins\PagBank\Block\Adminhtml\System\CheckoutPbModeComment"/>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_mode</config_path>
+        </field>
+        <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Title</label>
+            <comment>Name of the payment method shown to the customer.</comment>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/title</config_path>
+        </field>
+        <field id="checkout_pb_shipping_mode" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Shipping</label>
+            <comment>Used when Checkout PB is the default checkout (Magento does not calculate shipping before the redirect). For "calculate", set the origin postal code and manage packages under Catalog > Packages.</comment>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\CheckoutPbShipping</source_model>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_shipping_mode</config_path>
+        </field>
+        <field id="checkout_pb_shipping_fixed_amount" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Shipping amount</label>
+            <comment>Fixed amount in reais (example: 15.90).</comment>
+            <depends>
+                <field id="checkout_pb_shipping_mode">fixed</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_shipping_fixed_amount</config_path>
+        </field>
+        <field id="checkout_pb_origin_postcode" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Origin postal code</label>
+            <comment>Used to quote shipping inside Checkout PB. Leave empty to use the store postal code.</comment>
+            <depends>
+                <field id="checkout_pb_shipping_mode">calculate</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_origin_postcode</config_path>
+        </field>
+        <field id="checkout_pb_product_dims_mode" translate="label comment" type="select" sortOrder="52" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Product dimensions</label>
+            <comment>Magento only ships with Weight. Map existing attributes, or create Length/Width/Height next to Weight when you save this option (also useful for future Envio Fácil). Values in centimetres; weight uses the store weight unit.</comment>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\CheckoutPbDimsMode</source_model>
+            <backend_model>RicardoMartins\PagBank\Model\Config\Backend\CheckoutPbDimsMode</backend_model>
+            <depends>
+                <field id="checkout_pb_shipping_mode">calculate</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_product_dims_mode</config_path>
+        </field>
+        <field id="checkout_pb_attr_length" translate="label" type="select" sortOrder="53" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Length attribute</label>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\ProductAttributes</source_model>
+            <depends>
+                <field id="checkout_pb_shipping_mode">calculate</field>
+                <field id="checkout_pb_product_dims_mode">map</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_attr_length</config_path>
+        </field>
+        <field id="checkout_pb_attr_width" translate="label" type="select" sortOrder="54" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Width attribute</label>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\ProductAttributes</source_model>
+            <depends>
+                <field id="checkout_pb_shipping_mode">calculate</field>
+                <field id="checkout_pb_product_dims_mode">map</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_attr_width</config_path>
+        </field>
+        <field id="checkout_pb_attr_height" translate="label" type="select" sortOrder="55" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Height attribute</label>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\ProductAttributes</source_model>
+            <depends>
+                <field id="checkout_pb_shipping_mode">calculate</field>
+                <field id="checkout_pb_product_dims_mode">map</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_attr_height</config_path>
+        </field>
+        <field id="checkout_pb_attr_weight" translate="label comment" type="select" sortOrder="56" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Weight attribute</label>
+            <comment>Defaults to Magento Weight. Change only if you store shipping weight elsewhere.</comment>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\ProductAttributes</source_model>
+            <depends>
+                <field id="checkout_pb_shipping_mode">calculate</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_attr_weight</config_path>
+        </field>
+        <field id="checkout_pb_expiry_minutes" translate="label" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Checkout expiration</label>
+            <comment>minutes</comment>
+            <validate>validate-digits validate-greater-than-zero</validate>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_expiry_minutes</config_path>
+        </field>
+        <field id="checkout_pb_discount" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Offer a discount of</label>
+            <comment>Example: 5% for a percentage or 5.00 for a fixed amount. Leave empty to offer no discount.</comment>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_discount</config_path>
+        </field>
+        <field id="checkout_pb_discount_excludes_shipping" translate="label" type="select" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Exclude shipping</label>
+            <comment>When enabled, the discount is not applied to the shipping amount.</comment>
+            <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_discount_excludes_shipping</config_path>
+        </field>
+        <field id="checkout_pb_payment_methods" translate="label" type="multiselect" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Payment methods</label>
+            <comment>Methods offered on the hosted page. With credit card, use the installment options below.</comment>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\CheckoutPbMethods</source_model>
+            <can_be_empty>1</can_be_empty>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_payment_methods</config_path>
+        </field>
+        <field id="checkout_pb_installment_options" translate="label" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Installment options</label>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\InstallmentOptions</source_model>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_installment_options</config_path>
+        </field>
+        <field id="checkout_pb_installment_options_fixed" translate="label" type="text" sortOrder="110" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Interest-free installments</label>
+            <validate>validate-digits validate-digits-range digits-range-1-12</validate>
+            <depends>
+                <field id="checkout_pb_installment_options">fixed</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_installment_options_fixed</config_path>
+        </field>
+        <field id="checkout_pb_installments_options_min_total" translate="label" type="text" sortOrder="120" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Minimum interest-free installment amount</label>
+            <comment>Integer without decimals. Example: 10 for R$ 10.00. A R$ 100 order could then be split into 10 interest-free installments.</comment>
+            <validate>validate-digits</validate>
+            <depends>
+                <field id="checkout_pb_installment_options">min_total</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_installments_options_min_total</config_path>
+        </field>
+        <field id="checkout_pb_installments_options_limit_installments" translate="label" type="select" sortOrder="130" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Limit installments?</label>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\CheckoutPbLimit</source_model>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_installments_options_limit_installments</config_path>
+        </field>
+        <field id="checkout_pb_installments_options_max_installments" translate="label" type="text" sortOrder="140" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Maximum number of installments</label>
+            <validate>validate-digits validate-digits-range digits-range-1-12</validate>
+            <depends>
+                <field id="checkout_pb_installments_options_limit_installments">yes</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_installments_options_max_installments</config_path>
+        </field>
+        <field id="checkout_pb_send_new_order_email" translate="label comment" type="select" sortOrder="150" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Send new order email</label>
+            <comment>When enabled, sends the new order email at creation only if the customer is already known (not a placeholder). Placeholder checkouts never email until payment, when the real address is synced.</comment>
+            <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_send_new_order_email</config_path>
+        </field>
+        <field id="checkout_pb_show_abandoned_orders" translate="label comment" type="select" sortOrder="160" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+            <label>Show abandoned Checkout PB orders</label>
+            <comment>Canceled Checkout PB orders with a placeholder customer are hidden from the order grid by default.</comment>
+            <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_show_abandoned_orders</config_path>
+        </field>
+        <field id="checkout_pb_brand_name" translate="label" type="text" sortOrder="200" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Store name on checkout</label>
+            <comment>Shown on the hosted checkout summary. Leave empty to use the store name.</comment>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_brand_name</config_path>
+        </field>
+        <field id="checkout_pb_theme" translate="label" type="select" sortOrder="210" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Theme</label>
+            <source_model>RicardoMartins\PagBank\Model\Config\Source\CheckoutPbTheme</source_model>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_theme</config_path>
+        </field>
+        <field id="checkout_pb_logo_url" translate="label" type="text" sortOrder="220" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Logo URL</label>
+            <comment>https with .png, .jpg or .webp (no SVG).</comment>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_logo_url</config_path>
+        </field>
+        <field id="checkout_pb_color_button" translate="label" type="text" sortOrder="230" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Button color</label>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_color_button</config_path>
+        </field>
+        <field id="checkout_pb_color_summary" translate="label" type="text" sortOrder="240" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Summary color</label>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_color_summary</config_path>
+        </field>
+        <field id="checkout_pb_color_background" translate="label" type="text" sortOrder="250" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Background color</label>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_color_background</config_path>
+        </field>
+        <field id="checkout_pb_color_text" translate="label" type="text" sortOrder="260" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Text color</label>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_color_text</config_path>
+        </field>
+        <field id="checkout_pb_summary_bg_image" translate="label" type="text" sortOrder="270" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Summary background image</label>
+            <comment>Optional https png/jpg/webp URL.</comment>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_summary_bg_image</config_path>
+        </field>
+        <field id="checkout_pb_ga4" translate="label" type="text" sortOrder="280" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>GA4 Measurement ID</label>
+            <comment>Optional. Example: G-XXXXXXXX.</comment>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_ga4</config_path>
+        </field>
+        <field id="checkout_pb_one_click_enabled" translate="label" type="select" sortOrder="300" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>One-click buy</label>
+            <comment>Shows a button on the product page that creates the order and sends the shopper to Checkout PB with shipping to calculate. Disabled by default.</comment>
+            <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_one_click_enabled</config_path>
+        </field>
+        <field id="checkout_pb_one_click_label" translate="label" type="text" sortOrder="310" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+            <label>Button label</label>
+            <depends>
+                <field id="checkout_pb_one_click_enabled">1</field>
+            </depends>
+            <config_path>payment/ricardomartins_pagbank_checkout_pb/checkout_pb_one_click_label</config_path>
+        </field>
+        <field id="checkout_pb_preview" translate="label" type="text" sortOrder="400" showInDefault="1" showInWebsite="1" showInStore="0">
+            <label>Preview</label>
+            <frontend_model>RicardoMartins\PagBank\Block\Adminhtml\System\CheckoutPbPreview</frontend_model>
+            <comment>Opens Checkout PB with the current form settings (even before saving) and a published product, or a sample item.</comment>
+        </field>
+    </group>
+</include>

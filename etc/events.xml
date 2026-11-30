@@ -9,4 +9,10 @@
     <event name="payment_method_assign_data_ricardomartins_pagbank_boleto">
         <observer name="ricardomartins_pagbank_boleto_data_assign" instance="RicardoMartins\PagBank\Observer\DataAssignObserver" />
     </event>
+    <event name="payment_method_assign_data_ricardomartins_pagbank_checkout_pb">
+        <observer name="ricardomartins_pagbank_checkout_pb_data_assign" instance="RicardoMartins\PagBank\Observer\CheckoutPbDataAssignObserver" />
+    </event>
+    <event name="sales_model_service_quote_submit_before">
+        <observer name="ricardomartins_pagbank_checkout_pb_email" instance="RicardoMartins\PagBank\Observer\CheckoutPbOrderEmail" />
+    </event>
 </config>

@@ -19,8 +19,12 @@ use Magento\Sales\Api\Data\TransactionInterface;
 use Magento\Sales\Api\TransactionRepositoryInterface;
 use Magento\Sales\Model\Order;
 use Magento\Sales\Model\OrderRepository;
+use Magento\Sales\Model\ResourceModel\Order\CollectionFactory as OrderCollectionFactory;
 use Magento\Sales\Model\Spi\OrderResourceInterface;
 use RicardoMartins\PagBank\Gateway\Config\Config;
+use RicardoMartins\PagBank\Gateway\Config\ConfigCheckoutPb;
+use RicardoMartins\PagBank\Model\CheckoutPb\SessionLookup;
+use RicardoMartins\PagBank\Model\CheckoutPb\TransactionRetarget;
 
 class Index implements CsrfAwareActionInterface, HttpPostActionInterface
 {
@@ -40,7 +44,10 @@ class Index implements CsrfAwareActionInterface, HttpPostActionInterface
         private readonly OrderRepository $orderRepository,
         private readonly TransactionRepositoryInterface $transactionRepository,
         private readonly Config $config,
-        private readonly Logger $logger
+        private readonly Logger $logger,
+        private readonly OrderCollectionFactory $orderCollectionFactory,
+        private readonly SessionLookup $sessionLookup,
+        private readonly TransactionRetarget $transactionRetarget
     ) {}
 
     /**
@@ -71,7 +78,11 @@ class Index implements CsrfAwareActionInterface, HttpPostActionInterface
             return $result;
         }
 
-        $order = $this->getOrderByTransaction($pagbankPaymentId);
+        $order = $this->getOrderByTransaction((string) $pagbankPaymentId);
+
+        if (!$order) {
+            $order = $this->getCheckoutPbOrderByIncrementId((string) $orderIncrementId);
+        }
 
         if (!$order) {
             $message = __("Order {$orderIncrementId} not found");
@@ -79,6 +90,16 @@ class Index implements CsrfAwareActionInterface, HttpPostActionInterface
             $result->setHttpResponseCode(500);
             $result->setData(['message' => $message]);
             return $result;
+        }
+
+        if ($order->getPayment() && $order->getPayment()->getMethod() === ConfigCheckoutPb::METHOD_CODE) {
+            $targetId = $this->resolveCheckoutPbOrderId((string) $pagbankPaymentId, $content, $order->getStoreId());
+            if ($targetId === null) {
+                $result->setHttpResponseCode(200);
+                $result->setData(['message' => 'checkout pending']);
+                return $result;
+            }
+            $this->transactionRetarget->pointAtOrder($order->getPayment(), $targetId);
         }
 
         $canProcess = $this->canProcessNotification($order);
@@ -125,6 +146,42 @@ class Index implements CsrfAwareActionInterface, HttpPostActionInterface
         }
 
         return $order;
+    }
+
+    private function getCheckoutPbOrderByIncrementId(string $incrementId): ?OrderInterface
+    {
+        if ($incrementId === '') {
+            return null;
+        }
+        $order = $this->orderCollectionFactory->create()
+            ->addFieldToFilter('increment_id', $incrementId)
+            ->setPageSize(1)
+            ->getFirstItem();
+        if (!$order->getEntityId() || !$order->getPayment()) {
+            return null;
+        }
+        if ($order->getPayment()->getMethod() !== ConfigCheckoutPb::METHOD_CODE) {
+            return null;
+        }
+
+        return $order;
+    }
+
+    /**
+     * @param array<string, mixed> $content
+     */
+    private function resolveCheckoutPbOrderId(string $notifiedId, array $content, $storeId): ?string
+    {
+        if ($notifiedId !== '' && !str_starts_with($notifiedId, 'chk_')) {
+            return $notifiedId;
+        }
+        $ids = $content['order_ids'] ?? [];
+        if (is_array($ids) && isset($ids[0]) && is_string($ids[0]) && $ids[0] !== '' && !str_starts_with($ids[0], 'chk_')) {
+            return $ids[0];
+        }
+        $resolved = $this->sessionLookup->firstOrderId($notifiedId, $storeId);
+
+        return $resolved !== null && $resolved !== '' ? $resolved : null;
     }
 
     /**

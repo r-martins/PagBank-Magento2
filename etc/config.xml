@@ -115,6 +115,69 @@
                 <allowspecific>1</allowspecific>
                 <specificcountry>BR</specificcountry>
             </ricardomartins_pagbank_pix>
+            <ricardomartins_pagbank_checkout_pb>
+                <active>1</active>
+                <model>RicardoMartinsPagBankCheckoutPbFacade</model>
+                <title>Checkout externo</title>
+                <group>ricardomartins_pagbank_group</group>
+                <sort_order>4</sort_order>
+                <checkout_pb_mode>disabled</checkout_pb_mode>
+                <checkout_pb_shipping_mode>free</checkout_pb_shipping_mode>
+                <checkout_pb_shipping_fixed_amount/>
+                <checkout_pb_origin_postcode/>
+                <checkout_pb_product_dims_mode>map</checkout_pb_product_dims_mode>
+                <checkout_pb_attr_length/>
+                <checkout_pb_attr_width/>
+                <checkout_pb_attr_height/>
+                <checkout_pb_attr_weight>weight</checkout_pb_attr_weight>
+                <checkout_pb_expiry_minutes>120</checkout_pb_expiry_minutes>
+                <checkout_pb_discount/>
+                <checkout_pb_discount_excludes_shipping>0</checkout_pb_discount_excludes_shipping>
+                <checkout_pb_payment_methods>CREDIT_CARD,PIX</checkout_pb_payment_methods>
+                <checkout_pb_installment_options>buyer</checkout_pb_installment_options>
+                <checkout_pb_installment_options_fixed>3</checkout_pb_installment_options_fixed>
+                <checkout_pb_installments_options_min_total>50</checkout_pb_installments_options_min_total>
+                <checkout_pb_installments_options_limit_installments>no</checkout_pb_installments_options_limit_installments>
+                <checkout_pb_installments_options_max_installments>12</checkout_pb_installments_options_max_installments>
+                <checkout_pb_send_new_order_email>0</checkout_pb_send_new_order_email>
+                <checkout_pb_show_abandoned_orders>0</checkout_pb_show_abandoned_orders>
+                <checkout_pb_brand_name/>
+                <checkout_pb_theme>painel</checkout_pb_theme>
+                <checkout_pb_logo_url/>
+                <checkout_pb_color_button>#171717</checkout_pb_color_button>
+                <checkout_pb_color_summary>#171717</checkout_pb_color_summary>
+                <checkout_pb_color_background>#f5f5f4</checkout_pb_color_background>
+                <checkout_pb_color_text>#171717</checkout_pb_color_text>
+                <checkout_pb_summary_bg_image/>
+                <checkout_pb_ga4/>
+                <checkout_pb_one_click_enabled>0</checkout_pb_one_click_enabled>
+                <checkout_pb_one_click_label>Compra com um clique</checkout_pb_one_click_label>
+                <payment_action>authorize</payment_action>
+                <order_status>pending_payment</order_status>
+                <is_gateway>1</is_gateway>
+                <can_use_checkout>1</can_use_checkout>
+                <can_use_internal>0</can_use_internal>
+                <can_initialize>1</can_initialize>
+                <can_authorize>1</can_authorize>
+                <can_capture>0</can_capture>
+                <can_refund>0</can_refund>
+                <can_fetch_transaction_info>1</can_fetch_transaction_info>
+                <can_fetch_transaction_information>1</can_fetch_transaction_information>
+                <paymentInfoKeys>is_sandbox,payment_id,checkout_pb_id,checkout_pb_pay_url,checkout_pb_expires,partner,charge_id,charge_link,status,payment_type,brand,cc_owner,cc_last_4,installments,authorization_code,nsu,expiration_date,payment_link_boleto_pdf,payment_link_boleto_image,payment_text_boleto,payment_link_qrcode,payment_text_pix</paymentInfoKeys>
+                <privateInfoKeys>is_sandbox,payment_id,checkout_pb_id,charge_id,charge_link,status</privateInfoKeys>
+                <allowspecific>1</allowspecific>
+                <specificcountry>BR</specificcountry>
+            </ricardomartins_pagbank_checkout_pb>
         </payment>
+        <carriers>
+            <rmpagbank_checkoutpb>
+                <!-- Active so Magento loads the carrier; collectRates only returns a rate while placing Checkout PB. -->
+                <active>1</active>
+                <model>RicardoMartins\PagBank\Model\Carrier\CheckoutPb</model>
+                <title>Checkout PB</title>
+                <name>Checkout PB</name>
+                <sallowspecific>0</sallowspecific>
+            </rmpagbank_checkoutpb>
+        </carriers>
     </default>
 </config>

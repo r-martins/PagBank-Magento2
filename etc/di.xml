@@ -62,6 +62,16 @@
             <argument name="validatorPool" xsi:type="object">RicardoMartinsPagBankBoletoValidatorPool</argument>
         </arguments>
     </virtualType>
+    <virtualType name="RicardoMartinsPagBankCheckoutPbFacade" type="Magento\Payment\Model\Method\Adapter">
+        <arguments>
+            <argument name="code" xsi:type="const">RicardoMartins\PagBank\Gateway\Config\ConfigCheckoutPb::METHOD_CODE</argument>
+            <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
+            <argument name="infoBlockType" xsi:type="string">RicardoMartinsPagBankCheckoutPbConfigurableInfo</argument>
+            <argument name="valueHandlerPool" xsi:type="object">RicardoMartinsPagBankCheckoutPbValueHandlerPool</argument>
+            <argument name="commandPool" xsi:type="object">RicardoMartinsPagBankCheckoutPbCommandPool</argument>
+            <argument name="validatorPool" xsi:type="object">RicardoMartinsPagBankCheckoutPbValidatorPool</argument>
+        </arguments>
+    </virtualType>
     <virtualType name="RicardoMartinsPagBankQrCodeFacade" type="Magento\Payment\Model\Method\Adapter">
         <arguments>
             <argument name="code" xsi:type="const">RicardoMartins\PagBank\Gateway\Config\ConfigQrCode::METHOD_CODE</argument>
@@ -128,6 +138,18 @@
             <argument name="configInterface" xsi:type="object">RicardoMartins\PagBank\Gateway\Config\ConfigQrCode</argument>
         </arguments>
     </virtualType>
+    <virtualType name="RicardoMartinsPagBankCheckoutPbValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="default" xsi:type="string">RicardoMartinsPagBankCheckoutPbConfigValueHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="RicardoMartinsPagBankCheckoutPbConfigValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">RicardoMartins\PagBank\Gateway\Config\ConfigCheckoutPb</argument>
+        </arguments>
+    </virtualType>
 
     <!-- Validator Pool: Cc -->
     <virtualType name="RicardoMartinsPagBankCcValidatorPool" type="Magento\Payment\Gateway\Validator\ValidatorPool">
@@ -170,6 +192,18 @@
             <argument name="config" xsi:type="object">RicardoMartins\PagBank\Gateway\Config\ConfigQrCode</argument>
         </arguments>
     </virtualType>
+    <virtualType name="RicardoMartinsPagBankCheckoutPbValidatorPool" type="Magento\Payment\Gateway\Validator\ValidatorPool">
+        <arguments>
+            <argument name="validators" xsi:type="array">
+                <item name="country" xsi:type="string">RicardoMartinsPagBankCheckoutPbCountryValidator</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="RicardoMartinsPagBankCheckoutPbCountryValidator" type="Magento\Payment\Gateway\Validator\CountryValidator">
+        <arguments>
+            <argument name="config" xsi:type="object">RicardoMartins\PagBank\Gateway\Config\ConfigCheckoutPb</argument>
+        </arguments>
+    </virtualType>
 
     <!-- Command Pool Configuration -->
     <virtualType name="RicardoMartinsPagBankCcCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
@@ -197,6 +231,14 @@
         <arguments>
             <argument name="commands" xsi:type="array">
                 <item name="initialize" xsi:type="string">RicardoMartinsPagBankQrCodeInitializeCommand</item>
+                <item name="fetch_transaction_information" xsi:type="string">RicardoMartinsPagBankFetchTransactionCommand</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="RicardoMartinsPagBankCheckoutPbCommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="initialize" xsi:type="string">RicardoMartinsPagBankCheckoutPbInitializeCommand</item>
                 <item name="fetch_transaction_information" xsi:type="string">RicardoMartinsPagBankFetchTransactionCommand</item>
             </argument>
         </arguments>
@@ -239,6 +281,16 @@
             <argument name="transferFactory" xsi:type="object">RicardoMartins\PagBank\Gateway\Http\TransferFactory\PostOrderTransferFactory</argument>
             <argument name="client" xsi:type="object">RicardoMartins\PagBank\Gateway\Http\Client\GeneralClient</argument>
             <argument name="handler" xsi:type="object">RicardoMartinsPagBankQrCodeCompleteHandler</argument>
+            <argument name="validator" xsi:type="object">RicardoMartins\PagBank\Gateway\Validator\ResponseValidator</argument>
+            <argument name="errorMessageMapper" xsi:type="object">RicardoMartins\PagBank\Gateway\ErrorMapper\VirtualErrorMessageMapper</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="RicardoMartinsPagBankCheckoutPbInitializeCommand" type="Magento\Payment\Gateway\Command\GatewayCommand">
+        <arguments>
+            <argument name="requestBuilder" xsi:type="object">RicardoMartinsPagBankCheckoutPbTransactionBuilders</argument>
+            <argument name="transferFactory" xsi:type="object">RicardoMartins\PagBank\Gateway\Http\TransferFactory\PostCheckoutTransferFactory</argument>
+            <argument name="client" xsi:type="object">RicardoMartins\PagBank\Gateway\Http\Client\GeneralClient</argument>
+            <argument name="handler" xsi:type="object">RicardoMartinsPagBankCheckoutPbCompleteHandler</argument>
             <argument name="validator" xsi:type="object">RicardoMartins\PagBank\Gateway\Validator\ResponseValidator</argument>
             <argument name="errorMessageMapper" xsi:type="object">RicardoMartins\PagBank\Gateway\ErrorMapper\VirtualErrorMessageMapper</argument>
         </arguments>
@@ -315,6 +367,13 @@
         </arguments>
     </virtualType>
 
+    <virtualType name="RicardoMartinsPagBankCheckoutPbTransactionBuilders" type="Magento\Payment\Gateway\Request\BuilderComposite">
+        <arguments>
+            <argument name="builders" xsi:type="array">
+                <item name="session" xsi:type="string">RicardoMartins\PagBank\Gateway\Request\Builder\CheckoutPb\Session</item>
+            </argument>
+        </arguments>
+    </virtualType>
     <virtualType name="RicardoMartinsPagBankFetchTransactionRequest" type="Magento\Payment\Gateway\Request\BuilderComposite">
         <arguments>
             <argument name="builders" xsi:type="array">
@@ -355,9 +414,21 @@
         </arguments>
     </virtualType>
 
+    <virtualType name="RicardoMartinsPagBankCheckoutPbCompleteHandler" type="Magento\Payment\Gateway\Response\HandlerChain">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="session" xsi:type="string">RicardoMartins\PagBank\Gateway\Response\CheckoutPbSessionHandler</item>
+                <item name="order_status" xsi:type="string">RicardoMartins\PagBank\Gateway\Response\OrderStatusHandler</item>
+                <item name="order_updater_cron" xsi:type="string">RicardoMartins\PagBank\Gateway\Response\OrderUpdaterCronHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
     <virtualType name="RicardoMartinsPagBankFetchTransactionResponseHandler" type="Magento\Payment\Gateway\Response\HandlerChain">
         <arguments>
             <argument name="handlers" xsi:type="array">
+                <item name="checkout_pb_sync" xsi:type="string">RicardoMartins\PagBank\Gateway\Response\CheckoutPbPaidSync</item>
+                <item name="payment_details" xsi:type="string">RicardoMartins\PagBank\Gateway\Response\PaymentDetailsHandler</item>
+                <item name="qrcode_details" xsi:type="string">RicardoMartins\PagBank\Gateway\Response\QrCodeDetailsHandler</item>
                 <item name="fetch" xsi:type="string">RicardoMartins\PagBank\Gateway\Response\FetchPaymentHandler</item>
                 <item name="order_updater_cron" xsi:type="string">RicardoMartins\PagBank\Gateway\Response\OrderUpdaterCronHandler</item>
             </argument>
@@ -378,6 +449,14 @@
             <argument name="data" xsi:type="array">
                 <item name="is_secure_mode" xsi:type="string">0</item>
                 <item name="methodCode" xsi:type="const">RicardoMartins\PagBank\Gateway\Config\ConfigQrCode::METHOD_CODE</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="RicardoMartinsPagBankCheckoutPbConfigurableInfo" type="RicardoMartins\PagBank\Block\ConfigurableInfo">
+        <arguments>
+            <argument name="data" xsi:type="array">
+                <item name="is_secure_mode" xsi:type="string">0</item>
+                <item name="methodCode" xsi:type="const">RicardoMartins\PagBank\Gateway\Config\ConfigCheckoutPb::METHOD_CODE</item>
             </argument>
         </arguments>
     </virtualType>
@@ -458,6 +537,39 @@
     </virtualType>
 
     <!-- Methods with interest -->
+    <type name="Magento\Payment\Model\Method\Adapter">
+        <plugin name="ricardomartins_pagbank_checkout_pb_availability" type="RicardoMartins\PagBank\Plugin\Payment\CheckoutPbAvailability"/>
+    </type>
+    <type name="Magento\Checkout\Controller\Index\Index">
+        <plugin name="ricardomartins_pagbank_checkout_pb_redirect" type="RicardoMartins\PagBank\Plugin\Checkout\RedirectToCheckoutPb"/>
+    </type>
+    <type name="Magento\Checkout\Block\Cart\Sidebar">
+        <plugin name="ricardomartins_pagbank_checkout_pb_url_sidebar" type="RicardoMartins\PagBank\Plugin\Checkout\CheckoutUrl"/>
+    </type>
+    <type name="Magento\Checkout\Block\Cart">
+        <plugin name="ricardomartins_pagbank_checkout_pb_url_cart" type="RicardoMartins\PagBank\Plugin\Checkout\CheckoutUrl"/>
+    </type>
+    <type name="Magento\Checkout\Block\Onepage\Link">
+        <plugin name="ricardomartins_pagbank_checkout_pb_url_link" type="RicardoMartins\PagBank\Plugin\Checkout\CheckoutUrl"/>
+    </type>
+    <type name="Magento\Checkout\Model\DefaultConfigProvider">
+        <plugin name="ricardomartins_pagbank_checkout_pb_url_config" type="RicardoMartins\PagBank\Plugin\Checkout\CheckoutUrl"/>
+    </type>
+    <virtualType name="RicardoMartins\PagBank\Model\ResourceModel\Box\Grid\Collection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">ricardomartins_pagbank_box</argument>
+            <argument name="resourceModel" xsi:type="string">RicardoMartins\PagBank\Model\ResourceModel\Box</argument>
+            <argument name="identifierName" xsi:type="string">box_id</argument>
+        </arguments>
+    </virtualType>
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="ricardomartins_pagbank_box_listing_data_source" xsi:type="string">RicardoMartins\PagBank\Model\ResourceModel\Box\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+
     <type name="RicardoMartins\PagBank\Model\Quote\Total\Interest">
         <arguments>
             <argument name="interestMethods" xsi:type="array">

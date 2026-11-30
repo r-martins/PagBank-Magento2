@@ -75,18 +75,19 @@ class Fieldset extends \Magento\Config\Block\System\Config\Form\Fieldset
 
     /**
      * Live cutoff countdown on the payment card.
-     * The migrate link is only for stores still on a PagBank Connect Key.
+     * Only for stores still on a PagBank Connect Key (same as Woo MigrationNotice).
      */
     private function getCutoffHtml(): string
     {
-        $migrate = '';
-        if (!$this->gatewayConfig->isVindi()) {
-            $url = $this->escapeUrl(Cutoff::MIGRATE_URL);
-            $migrate = Cutoff::isPast()
-                ? ' <a href="' . $url . '" target="_blank" rel="noopener">Migrar para Vindi</a>.'
-                : '<p style="margin:10px 0 0;"><a href="' . $url
-                    . '" target="_blank" rel="noopener">Migrar agora</a></p>';
+        if ($this->gatewayConfig->isVindi()) {
+            return '';
         }
+
+        $url = $this->escapeUrl(Cutoff::MIGRATE_URL);
+        $migrate = Cutoff::isPast()
+            ? ' <a href="' . $url . '" target="_blank" rel="noopener">Migrar para Vindi</a>.'
+            : '<p style="margin:10px 0 0;"><a href="' . $url
+                . '" target="_blank" rel="noopener">Migrar agora</a></p>';
 
         if (Cutoff::isPast()) {
             return '<div class="pb-cutoff" style="margin-top:12px;padding:12px 14px;background:#fde8e8;'

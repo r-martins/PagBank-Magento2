@@ -32,8 +32,8 @@ class QrCodeDetailsHandler implements HandlerInterface
         /** @var Payment $payment */
         $payment = $paymentDataObject->getPayment();
 
-        if (!isset($response['qr_codes'])) {
-            throw new \InvalidArgumentException('Invalid response from gateway');
+        if (!isset($response['qr_codes'][0]) || !is_array($response['qr_codes'][0])) {
+            return;
         }
 
         $qrCodes = $response['qr_codes'][0];

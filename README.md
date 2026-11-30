@@ -10,8 +10,9 @@ Integre com os principais gateways de pagamento, com os melhores recursos, taxas
 
 # Recursos
 
-- Aceite pagamentos com Cartão de Crédito, PIX ou Boleto de forma transparente (sem sair da loja)
+- Aceite pagamentos com Cartão de Crédito, PIX ou Boleto de forma transparente (sem sair da loja) ou, opcionalmente, pelo Checkout PB
 - Connect Key **PagBank** (`CON…`) ou **Vindi** (`CONVD…` / `CONVDSANDBOX…`) no mesmo módulo (5.0+)
+- **Checkout PB** (5.1+): compra com um clique, embalagens de produto e frete calculado. Disponível para Connect Key **Vindi** (`CONVD…`)
 - [3D Secure](https://ajuda.pbintegracoes.com/hc/pt-br/articles/22375922278157-Autentica%C3%A7%C3%A3o-3DS-Sua-prote%C3%A7%C3%A3o-contra-Chargeback) em Pagamentos com Cartão - Zero Chargeback fraudulento, MUITO mais conversão, sem necessidade de antifraude.
 - Permite [salvar o cartão](https://ajuda.pbintegracoes.com/hc/pt-br/articles/22592192276109-Salvar-Cart%C3%A3o-para-uso-posterior) para compras futuras (Magento Vault)
 - PIX e Boleto com [validade configurável](https://ajuda.pbintegracoes.com/hc/pt-br/articles/27060110031373-PIX-e-Boleto-com-validade-configur%C3%A1vel)
@@ -51,6 +52,7 @@ Integre com os principais gateways de pagamento, com os melhores recursos, taxas
   - Clique em "Obter Connect Key" e siga as instruções para obter sua Connect Key e preenche-la no campo indicado logo abaixo.
   - Salve as configurações e você está pronto para vender.
 - Se desejar, configure opções de parcelamento, e validade do boleto e código pix de acordo com suas necessidades.
+- Para usar o Checkout PB (opcional, Connect Key Vindi), ative-o na seção **Checkout PB** da mesma tela de configuração do PB Integrações.
 
 
 # Autores

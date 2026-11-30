@@ -15,8 +15,13 @@ use RicardoMartins\PagBank\Api\Connect\ConsultOrderInterface;
 use RicardoMartins\PagBank\Gateway\Config\Config;
 use RicardoMartins\PagBank\Gateway\Config\ConfigBoleto;
 use RicardoMartins\PagBank\Gateway\Config\ConfigCc;
+use RicardoMartins\PagBank\Gateway\Config\ConfigCheckoutPb;
 use RicardoMartins\PagBank\Gateway\Config\ConfigQrCode;
-use RicardoMartins\PagBank\Gateway\Response\FetchPaymentHandler;
+use Magento\Sales\Api\OrderManagementInterface;
+use Magento\Sales\Model\Order;
+use RicardoMartins\PagBank\Model\CheckoutPb\SessionLookup;
+use RicardoMartins\PagBank\Model\CheckoutPb\TransactionRetarget;
+use RicardoMartins\PagBank\Model\Order\PaymentUpdateApplicator;
 
 class SalesOrderUpdater
 {
@@ -35,9 +40,12 @@ class SalesOrderUpdater
         private readonly CollectionFactory $orderCollectionFactory,
         private readonly ConsultOrderInterface $consultOrder,
         private readonly Config $config,
-        private readonly FetchPaymentHandler $fetchPaymentHandler,
+        private readonly PaymentUpdateApplicator $paymentUpdateApplicator,
         private readonly TransactionRepositoryInterface $transactionRepository,
         private readonly Encryptor $encryptor,
+        private readonly SessionLookup $sessionLookup,
+        private readonly TransactionRetarget $transactionRetarget,
+        private readonly OrderManagementInterface $orderManagement,
     ){}
 
     /**
@@ -65,7 +73,49 @@ class SalesOrderUpdater
                 $order->save();
                 continue;
             }
-            $pagBankOrderId = $this->getTransactionId($order->getPayment());
+            $payment = $order->getPayment();
+            $pagBankOrderId = $this->getTransactionId($payment);
+            $checkoutResponse = null;
+            if (
+                $payment
+                && $payment->getMethod() === ConfigCheckoutPb::METHOD_CODE
+                && is_string($pagBankOrderId)
+                && str_starts_with($pagBankOrderId, 'chk_')
+            ) {
+                $checkoutResponse = $this->sessionLookup->get($pagBankOrderId, $order->getStoreId());
+                if ($checkoutResponse === null) {
+                    $nextUpdate = new \DateTime('now');
+                    $nextUpdate->modify('+1 hour');
+                    $order->setData(
+                        ConnectInterface::PAGBANK_NEXT_AUTO_UPDATE_DATE,
+                        $nextUpdate->format('Y-m-d H:i:s')
+                    );
+                    $order->save();
+                    continue;
+                }
+                $this->paymentUpdateApplicator->applyDataSync($order, [], $checkoutResponse);
+                $resolved = $this->sessionLookup->orderIdFromResponse($checkoutResponse);
+                if ($resolved === null) {
+                    if ($this->sessionLookup->isExpiredOrInactive($checkoutResponse)
+                        || $this->isCheckoutPbExpiredLocally($order)
+                    ) {
+                        $this->cancelExpiredCheckoutPb($order);
+                        continue;
+                    }
+                    $nextUpdate = new \DateTime('now');
+                    $nextUpdate->modify('+1 hour');
+                    $order->setData(
+                        ConnectInterface::PAGBANK_NEXT_AUTO_UPDATE_DATE,
+                        $nextUpdate->format('Y-m-d H:i:s')
+                    );
+                    $order->save();
+                    $payment->save();
+                    continue;
+                }
+                $this->transactionRetarget->pointAtOrder($payment, $resolved);
+                $pagBankOrderId = $resolved;
+            }
+
             $pagBankResponse = $this->consultOrder->execute($pagBankOrderId);
             $charges = isset($pagBankResponse['charges']) ? $pagBankResponse['charges'] : null;
 
@@ -87,10 +137,8 @@ class SalesOrderUpdater
                 continue;
             }
 
-            $payment = $order->getPayment();
-
             if ($chargesUpdated) {
-                $this->fetchPaymentHandler->handle(['payment' => $order], $pagBankResponse);
+                $this->paymentUpdateApplicator->apply($order, $pagBankResponse, $checkoutResponse);
                 $order->setData(ConnectInterface::PAGBANK_NEXT_AUTO_UPDATE_DATE, null);
                 $order->setData(ConnectInterface::PAGBANK_CHARGES, null);
                 $order->save();
@@ -157,6 +205,24 @@ class SalesOrderUpdater
                         }
                     }
                     break;
+
+                case ConfigCheckoutPb::METHOD_CODE:
+                    $nextUpdate = $now;
+                    if ($difference->days < 2) {
+                        $nextUpdate->modify('+1 hour');
+                    } elseif ($difference->days < 7) {
+                        $nextUpdate->modify('+6 hours');
+                    } else {
+                        $order->setData(ConnectInterface::PAGBANK_NEXT_AUTO_UPDATE_DATE, null);
+                        $order->save();
+                        break;
+                    }
+                    $order->setData(
+                        ConnectInterface::PAGBANK_NEXT_AUTO_UPDATE_DATE,
+                        $nextUpdate->format('Y-m-d H:i:s')
+                    );
+                    $order->save();
+                    break;
             }
         }
     }
@@ -212,5 +278,42 @@ class SalesOrderUpdater
         }
 
         return $transaction->getTxnId();
+    }
+
+    private function isCheckoutPbExpiredLocally(OrderInterface $order): bool
+    {
+        $expires = (string) $order->getPayment()->getAdditionalInformation('checkout_pb_expires');
+        if ($expires === '') {
+            return false;
+        }
+        try {
+            return new \DateTimeImmutable($expires) < new \DateTimeImmutable('now');
+        } catch (\Exception) {
+            return false;
+        }
+    }
+
+    private function cancelExpiredCheckoutPb(OrderInterface $order): void
+    {
+        if (!$order instanceof Order) {
+            return;
+        }
+        if (in_array($order->getState(), [Order::STATE_CANCELED, Order::STATE_CLOSED, Order::STATE_COMPLETE], true)) {
+            $order->setData(ConnectInterface::PAGBANK_NEXT_AUTO_UPDATE_DATE, null);
+            $order->save();
+            return;
+        }
+        $order->addCommentToStatusHistory(
+            __('Checkout PB expired / unpaid. Order canceled automatically.'),
+            false
+        );
+        $order->setData(ConnectInterface::PAGBANK_NEXT_AUTO_UPDATE_DATE, null);
+        $order->save();
+        try {
+            $this->orderManagement->cancel((int) $order->getEntityId());
+        } catch (\Exception) {
+            $order->cancel();
+            $order->save();
+        }
     }
 }

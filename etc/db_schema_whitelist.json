@@ -12,5 +12,31 @@
             "ricardomartins_pagbank_next_auto_update_date": true,
             "ricardomartins_pagbank_charges": true
         }
+    },
+    "ricardomartins_pagbank_box": {
+        "column": {
+            "box_id": true,
+            "reference": true,
+            "is_available": true,
+            "outer_width": true,
+            "outer_length": true,
+            "outer_depth": true,
+            "thickness": true,
+            "inner_width": true,
+            "inner_length": true,
+            "inner_depth": true,
+            "max_weight": true,
+            "empty_weight": true,
+            "cost": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "RICARDOMARTINS_PAGBANK_BOX_IS_AVAILABLE": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "RICARDOMARTINS_PAGBANK_BOX_REFERENCE": true
+        }
     }
 }
