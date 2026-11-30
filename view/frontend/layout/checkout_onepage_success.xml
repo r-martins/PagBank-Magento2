@@ -9,6 +9,8 @@
                    template="RicardoMartins_PagBank::order/success/info/pix.phtml" />
             <block name="additional.info.ricardomartins.pagbank.boleto"
                    template="RicardoMartins_PagBank::order/success/info/boleto.phtml" />
+            <block name="additional.info.ricardomartins.pagbank.checkout_pb"
+                   template="RicardoMartins_PagBank::order/success/info/checkout-pb.phtml" />
         </block>
     </referenceContainer>
 </body>

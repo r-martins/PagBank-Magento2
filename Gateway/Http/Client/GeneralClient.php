@@ -30,17 +30,20 @@ class GeneralClient implements ClientInterface
      */
     public function placeRequest(TransferInterface $transferObject): array
     {
-        $logRequest = $transferObject->getMethod() !== Request::METHOD_GET;
+        $uri = (string) $transferObject->getUri();
+        $isGet = $transferObject->getMethod() === Request::METHOD_GET;
+        $isCheckoutGet = $isGet && str_contains($uri, '/checkouts');
+        $logRequest = !$isGet || $isCheckoutGet;
         $result = [];
-        $response = null;
+        $log = [
+            'request_uri' => $uri,
+            'request_method' => $transferObject->getMethod(),
+        ];
 
-        if ($logRequest) {
-            $log = [
-                'request_uri' => $transferObject->getUri(),
-                'request' => $this->converter && is_string($transferObject->getBody())
-                    ? $this->converter->convert($transferObject->getBody())
-                    : $transferObject->getBody()
-            ];
+        if (!$isGet) {
+            $log['request'] = $this->converter && is_string($transferObject->getBody())
+                ? $this->converter->convert($transferObject->getBody())
+                : $transferObject->getBody();
         }
 
         $client = $this->httpClientFactory->create();
@@ -72,7 +75,7 @@ class GeneralClient implements ClientInterface
                 : [$response->getBody()];
 
         } catch (\Exception $e) {
-            $this->logger->debug(['error' => $e->getMessage()]);
+            $this->logger->debug(['error' => $e->getMessage(), 'request_uri' => $uri]);
         } finally {
             if ($logRequest) {
                 $log['response'] = $result;

@@ -1,0 +1,21 @@
+<?php
+/** @var \RicardoMartins\PagBank\Block\Product\OneClick $block */
+if (!$block->canShow()) {
+    return;
+}
+$label = $block->getButtonLabel();
+?>
+<div class="rm-pagbank-checkout-pb-oneclick" style="margin: 1rem 0;">
+    <button type="button"
+            class="action primary rm-pagbank-oneclick"
+            title="<?= $block->escapeHtmlAttr($label) ?>"
+            data-mage-init='<?= $block->escapeHtmlAttr(json_encode([
+                'RicardoMartins_PagBank/js/product/oneclick' => [
+                    'actionUrl' => $block->getActionUrl(),
+                    'formKey' => $block->getFormKey(),
+                    'productId' => (int) $block->getProduct()->getId(),
+                ],
+            ], JSON_UNESCAPED_SLASHES)) ?>'>
+        <span><?= $block->escapeHtml($label) ?></span>
+    </button>
+</div>

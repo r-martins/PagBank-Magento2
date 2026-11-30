@@ -9,6 +9,7 @@
         <policy id="img-src">
             <values>
                 <value id="pagbank-img" type="host">*.pagseguro.com</value>
+                <value id="checkout-pb-img" type="host">checkout.pbintegracoes.com</value>
             </values>
         </policy>
         <policy id="connect-src">
@@ -16,16 +17,20 @@
                 <value id="pagbank-connect-sandbox" type="host">sandbox.sdk.pagseguro.com</value>
                 <value id="pagbank-connect-prod" type="host">sdk.pagseguro.com</value>
                 <value id="vindi-api" type="host">*.vindi.com.br</value>
+                <value id="checkout-pb-api" type="host">api.pbintegracoes.com</value>
+                <value id="checkout-pb-connect" type="host">checkout.pbintegracoes.com</value>
             </values>
         </policy>
         <policy id="frame-src">
             <values>
                 <value id="vindi-mpi" type="host">*.vindi.com.br</value>
+                <value id="checkout-pb-frame" type="host">checkout.pbintegracoes.com</value>
             </values>
         </policy>
         <policy id="form-action">
             <values>
                 <value id="vindi-mpi-form" type="host">*.vindi.com.br</value>
+                <value id="checkout-pb-form" type="host">checkout.pbintegracoes.com</value>
             </values>
         </policy>
     </policies>

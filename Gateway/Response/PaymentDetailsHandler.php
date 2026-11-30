@@ -32,8 +32,8 @@ class PaymentDetailsHandler implements HandlerInterface
         /** @var Payment $payment */
         $payment = $paymentDataObject->getPayment();
 
-        if (!isset($response['charges'])) {
-            throw new \InvalidArgumentException('Invalid response from gateway');
+        if (!isset($response['charges'][0]) || !is_array($response['charges'][0])) {
+            return;
         }
 
         $charges = $response['charges'][0];
@@ -54,6 +54,9 @@ class PaymentDetailsHandler implements HandlerInterface
             'connect_key_fp' => $detector->fingerprint(),
             'is_sandbox' => $isSandbox,
         ];
+        if (is_string($paymentType) && $paymentType !== '') {
+            $data['payment_type'] = $paymentType;
+        }
 
         $chargeLink = $this->branding->withDetector($detector)->adminChargeUrl((string) $data['charge_id'], $isSandbox);
         if ($chargeLink) {

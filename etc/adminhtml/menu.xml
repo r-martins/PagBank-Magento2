@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="RicardoMartins_PagBank::box"
+             title="Packages"
+             module="RicardoMartins_PagBank"
+             sortOrder="90"
+             parent="Magento_Catalog::inventory"
+             action="ricardomartins_pagbank/box/index"
+             resource="RicardoMartins_PagBank::box"/>
+    </menu>
+</config>

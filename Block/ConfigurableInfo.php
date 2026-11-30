@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace RicardoMartins\PagBank\Block;
 
+use Magento\Framework\AuthorizationInterface;
 use Magento\Framework\DataObject;
 use Magento\Framework\Phrase;
+use Magento\Sales\Model\Order;
 use RicardoMartins\PagBank\Model\Partner\Branding;
 use RicardoMartins\PagBank\Model\Pix\QrImage;
 
@@ -12,10 +14,16 @@ class ConfigurableInfo extends \Magento\Payment\Block\ConfigurableInfo
 {
     protected $_template = 'RicardoMartins_PagBank::info/pagbank.phtml';
 
+    private const FORCE_UPDATE_BLOCKED_STATES = [
+        Order::STATE_COMPLETE,
+        Order::STATE_CLOSED,
+    ];
+
     public function __construct(
         private readonly QrImage $qrImage,
         \Magento\Framework\View\Element\Template\Context $context,
         \Magento\Payment\Gateway\ConfigInterface $config,
+        private readonly AuthorizationInterface $authorization,
         array $data = []
     ) {
         parent::__construct($context, $config, $data);
@@ -27,6 +35,7 @@ class ConfigurableInfo extends \Magento\Payment\Block\ConfigurableInfo
         'threed_secure_id' => '3DS ID',
         'charge_link' => 'View on PagBank',
         'status' => 'Status',
+        'payment_type' => 'Payment method',
         'installments' => 'Installments',
         'brand' => 'Card brand',
         'cc_owner' => 'Cardholder name',
@@ -126,5 +135,54 @@ class ConfigurableInfo extends \Magento\Payment\Block\ConfigurableInfo
         }
 
         return $value;
+    }
+
+    public function canForceUpdate(): bool
+    {
+        if (!$this->authorization->isAllowed('RicardoMartins_PagBank::force_order_update')) {
+            return false;
+        }
+
+        $info = $this->getInfo();
+        if (!$info) {
+            return false;
+        }
+
+        $order = $info->getOrder();
+        if (!$order instanceof Order) {
+            return false;
+        }
+
+        if (in_array((string) $order->getState(), self::FORCE_UPDATE_BLOCKED_STATES, true)) {
+            return false;
+        }
+
+        $hasId = (string) (
+            $info->getAdditionalInformation('payment_id')
+            ?: $info->getAdditionalInformation('checkout_pb_id')
+            ?: $info->getLastTransId()
+            ?: ''
+        );
+
+        return $hasId !== '';
+    }
+
+    public function getForceUpdateUrl(): string
+    {
+        $order = $this->getInfo()?->getOrder();
+        if (!$order instanceof Order || !$order->getId()) {
+            return '';
+        }
+
+        return $this->getUrl('ricardomartins_pagbank/order/forceUpdate', [
+            'order_id' => (int) $order->getId(),
+        ]);
+    }
+
+    public function getForceUpdateTitle(): Phrase
+    {
+        return __(
+            'Fetches changes and processes them if any. Use only if notifications are blocked or unavailable.'
+        );
     }
 }

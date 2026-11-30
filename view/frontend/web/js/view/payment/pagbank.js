@@ -21,6 +21,11 @@ define(
             component: 'RicardoMartins_PagBank/js/view/payment/method-renderer/pix'
         });
 
+        rendererList.push({
+            type: 'ricardomartins_pagbank_checkout_pb',
+            component: 'RicardoMartins_PagBank/js/view/payment/method-renderer/checkout-pb'
+        });
+
         return Component.extend({});
     }
 );

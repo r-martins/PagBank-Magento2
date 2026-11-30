@@ -18,5 +18,8 @@
         <method name="ricardomartins_pagbank_pix">
             <allow_multiple_address>0</allow_multiple_address>
         </method>
+        <method name="ricardomartins_pagbank_checkout_pb">
+            <allow_multiple_address>0</allow_multiple_address>
+        </method>
     </methods>
 </payment>

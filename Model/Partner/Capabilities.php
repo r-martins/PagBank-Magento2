@@ -41,6 +41,18 @@ class Capabilities
         return $this->detector ?? $this->config->getPartnerDetector();
     }
 
+    /**
+     * Checkout PB (api.pbintegracoes.com/v1/checkouts). Vindi Connect Keys only.
+     */
+    public function hasCheckoutPb($storeId = null): bool
+    {
+        $detector = $storeId === null && $this->detector
+            ? $this->detector
+            : $this->config->getPartnerDetector($storeId);
+
+        return $detector->isVindi();
+    }
+
     public function usesGatewayToken(): bool
     {
         return $this->detector()->isVindi();

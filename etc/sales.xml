@@ -4,6 +4,7 @@
     <section name="quote">
         <group name="totals">
             <item name="ricardomartins_pagbank_interest_amount" instance="RicardoMartins\PagBank\Model\Quote\Total\Interest" sort_order="100"/>
+            <item name="checkout_pb_discount" instance="RicardoMartins\PagBank\Model\Quote\Total\CheckoutPbDiscount" sort_order="500"/>
         </group>
     </section>
 </config>

@@ -11,6 +11,7 @@ use RicardoMartins\PagBank\Gateway\Config\Config;
 use RicardoMartins\PagBank\Gateway\Config\ConfigBoleto;
 use RicardoMartins\PagBank\Gateway\Config\ConfigCc;
 use RicardoMartins\PagBank\Gateway\Config\ConfigCcVault;
+use RicardoMartins\PagBank\Gateway\Config\ConfigCheckoutPb;
 use RicardoMartins\PagBank\Gateway\Config\ConfigQrCode;
 use RicardoMartins\PagBank\Model\Api\TokenizeConfig;
 use RicardoMartins\PagBank\Model\Partner\Capabilities;
@@ -27,6 +28,7 @@ class ConfigProvider implements ConfigProviderInterface
         private readonly ConfigCc $configCc,
         private readonly ConfigBoleto $configBoleto,
         private readonly ConfigQrCode $configQrCode,
+        private readonly ConfigCheckoutPb $configCheckoutPb,
         private readonly StoreManagerInterface $storeManager,
         private readonly UrlInterface $urlBuilder,
         private readonly TokenizeConfig $tokenizeConfig,
@@ -45,13 +47,13 @@ class ConfigProvider implements ConfigProviderInterface
         } catch (\Exception $e) {}
 
         $connectKey = $this->config->getConnectKey($storeId);
+        if (empty($connectKey)) {
+            return [];
+        }
+
         $isVindi = $this->config->isVindi($storeId);
         $tokenize = $isVindi ? $this->tokenizeConfig->get($storeId) : [];
         $publicKey = !empty($tokenize['public_key']) ? $tokenize['public_key'] : $this->config->getPublicKey($storeId);
-
-        if (empty($connectKey) || empty($publicKey)) {
-            return [];
-        }
 
         $threeDs = $this->configCc->isThreeDSecureActive($storeId);
         if ($isVindi) {
@@ -94,6 +96,13 @@ class ConfigProvider implements ConfigProviderInterface
                 ],
                 ConfigQrCode::METHOD_CODE => [
                     ConfigQrCode::CONFIG_EXPIRATION => $this->configQrCode->getQrCodeExpiration()
+                ],
+                ConfigCheckoutPb::METHOD_CODE => [
+                    'mode' => $this->configCheckoutPb->getMode($storeId),
+                    'instructions' => (string) __(
+                        'You will be redirected to the PB Integrações hosted checkout to finish payment.'
+                    ),
+                    'redirect_url' => $this->urlBuilder->getUrl('pb/checkout/redirect'),
                 ],
             ]
         ];

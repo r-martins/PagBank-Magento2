@@ -54,7 +54,24 @@ $title = $escaper->escapeHtml($block->getMethod()->getTitle());
                 <?php endif; ?>
             </tr>
         <?php endforeach; ?>
+        <?php if ($block->canForceUpdate()): ?>
+            <tr>
+                <td colspan="2">
+                    <a href="<?= $escaper->escapeUrl($block->getForceUpdateUrl()) ?>"
+                       title="<?= $escaper->escapeHtmlAttr($block->getForceUpdateTitle()) ?>">
+                        <?= $escaper->escapeHtml(__('Force update')) ?>
+                    </a>
+                </td>
+            </tr>
+        <?php endif; ?>
     </table>
+<?php elseif ($block->canForceUpdate()): ?>
+    <p>
+        <a href="<?= $escaper->escapeUrl($block->getForceUpdateUrl()) ?>"
+           title="<?= $escaper->escapeHtmlAttr($block->getForceUpdateTitle()) ?>">
+            <?= $escaper->escapeHtml(__('Force update')) ?>
+        </a>
+    </p>
 <?php endif;?>
 <?= $block->getChildHtml() ?>
 <script type="text/x-magento-init">

@@ -10,4 +10,30 @@
         <column xsi:type="timestamp" name="ricardomartins_pagbank_next_auto_update_date" on_update="false" nullable="true" comment="PagBank Next Auto Update Date"/>
         <column xsi:type="varchar" name="ricardomartins_pagbank_charges" nullable="true" length="64" comment="PagBank Response Charges MD5"/>
     </table>
+    <table name="ricardomartins_pagbank_box" resource="default" engine="innodb" comment="Checkout PB packaging boxes">
+        <column xsi:type="int" name="box_id" unsigned="true" nullable="false" identity="true" comment="Box ID"/>
+        <column xsi:type="varchar" name="reference" nullable="false" length="30" comment="Reference"/>
+        <column xsi:type="smallint" name="is_available" unsigned="true" nullable="false" default="1" comment="Is Available"/>
+        <column xsi:type="int" name="outer_width" unsigned="true" nullable="false" comment="Outer width mm"/>
+        <column xsi:type="int" name="outer_length" unsigned="true" nullable="false" comment="Outer length mm"/>
+        <column xsi:type="int" name="outer_depth" unsigned="true" nullable="false" comment="Outer depth/height mm"/>
+        <column xsi:type="int" name="thickness" unsigned="true" nullable="false" default="2" comment="Cardboard thickness mm"/>
+        <column xsi:type="int" name="inner_width" unsigned="true" nullable="false" comment="Inner width mm"/>
+        <column xsi:type="int" name="inner_length" unsigned="true" nullable="false" comment="Inner length mm"/>
+        <column xsi:type="int" name="inner_depth" unsigned="true" nullable="false" comment="Inner depth mm"/>
+        <column xsi:type="int" name="max_weight" unsigned="true" nullable="false" comment="Max weight grams"/>
+        <column xsi:type="int" name="empty_weight" unsigned="true" nullable="false" comment="Empty weight grams"/>
+        <column xsi:type="decimal" name="cost" scale="2" precision="12" unsigned="false" nullable="false" default="0" comment="Box cost"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="box_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="RICARDOMARTINS_PAGBANK_BOX_REFERENCE">
+            <column name="reference"/>
+        </constraint>
+        <index referenceId="RICARDOMARTINS_PAGBANK_BOX_IS_AVAILABLE" indexType="btree">
+            <column name="is_available"/>
+        </index>
+    </table>
 </schema>
