@@ -59,8 +59,7 @@
         </field>
         <field id="installments_options_min_total" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
             <label>Minimum Interest-Free Installment Value</label>
-            <comment><![CDATA[Valor inteiro sem decimais. Exemplo: 10 para R$ 10,00.<small>Neste exemplo, um pedido de R$100 poderá ser parcelado em 10x sem juros.
-                Taxa padrão de juros: 2,99% a.m (consulte valor atualizado).</small>]]></comment>
+            <comment><![CDATA[Valor inteiro sem decimais. Exemplo: 10 para R$ 10,00.<small>Neste exemplo, um pedido de R$100 poderá ser parcelado em 10x sem juros.</small>]]></comment>
             <config_path>payment/ricardomartins_pagbank_cc/installments_options_min_total</config_path>
             <validate>validate-digits no-whitespace</validate>
             <depends>
