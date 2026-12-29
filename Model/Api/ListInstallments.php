@@ -12,6 +12,7 @@ use RicardoMartins\PagBank\Gateway\Config\Config;
 use RicardoMartins\PagBank\Gateway\Config\ConfigCc;
 use RicardoMartins\PagBank\Gateway\Http\Client\GeneralClient;
 use RicardoMartins\PagBank\Gateway\Http\TransferFactory\GetInterestsTransferFactory;
+use RicardoMartins\PagBank\Model\Installments\PlanResolver;
 use RicardoMartins\PagBank\Model\Request\InstallmentsFactory;
 
 class ListInstallments implements ListInstallmentsInterface
@@ -33,7 +34,8 @@ class ListInstallments implements ListInstallmentsInterface
         private readonly InstallmentsFactory $installmentsFactory,
         private readonly GetInterestsTransferFactory $getInterestsTransferFactory,
         private readonly GeneralClient $generalClient,
-        private readonly Session $checkoutSession
+        private readonly Session $checkoutSession,
+        private readonly PlanResolver $planResolver
     ) {}
 
     /**
@@ -96,6 +98,7 @@ class ListInstallments implements ListInstallmentsInterface
 
         try {
             $this->checkoutSession->setInstallments($installments['installment_plans']);
+            $this->planResolver->rememberCreditCardBin($creditCardBin);
         } catch (\Exception $e) {}
 
         return $installments['installment_plans'];

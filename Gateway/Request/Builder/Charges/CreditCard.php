@@ -16,6 +16,7 @@ use RicardoMartins\PagBank\Api\Connect\PaymentMethod\AuthenticationMethodInterfa
 use RicardoMartins\PagBank\Api\Connect\PaymentMethod\CardInterfaceFactory;
 use RicardoMartins\PagBank\Gateway\Config\Config;
 use RicardoMartins\PagBank\Gateway\Config\ConfigCc;
+use RicardoMartins\PagBank\Model\Installments\PlanResolver;
 use RicardoMartins\PagBank\Model\Request\ChargeFactory;
 
 class CreditCard implements BuilderInterface
@@ -34,7 +35,8 @@ class CreditCard implements BuilderInterface
         private readonly HolderInterfaceFactory $holderFactory,
         private readonly PaymentMethodInterfaceFactory $paymentMethodFactory,
         private readonly ConfigCc $config,
-        private readonly Config $gatewayConfig
+        private readonly Config $gatewayConfig,
+        private readonly PlanResolver $planResolver
     ) {}
 
     /**
@@ -80,9 +82,12 @@ class CreditCard implements BuilderInterface
             $card->setEncrypted($payment->getAdditionalInformation('cc_number_encrypted'));
         }
 
+        $installments = (int) $payment->getAdditionalInformation('cc_installments');
+        $this->planResolver->assertInstallmentAllowed($installments, $orderModel, $payment);
+
         $paymentMethod = $this->paymentMethodFactory->create();
         $paymentMethod->setType(PaymentMethodInterface::TYPE_CREDIT_CARD);
-        $paymentMethod->setInstallments((int) $payment->getAdditionalInformation('cc_installments'));
+        $paymentMethod->setInstallments($installments);
         $paymentMethod->setCapture(true);
         $paymentMethod->setCard($card->getData());
 

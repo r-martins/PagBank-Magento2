@@ -8,9 +8,7 @@ use Magento\Quote\Api\CartRepositoryInterface;
 use Magento\Quote\Api\CartTotalRepositoryInterface;
 use RicardoMartins\PagBank\Api\InterestInterface;
 use RicardoMartins\PagBank\Gateway\Config\ConfigCc;
-use RicardoMartins\PagBank\Gateway\Http\Client\GeneralClient;
-use RicardoMartins\PagBank\Gateway\Http\TransferFactory\GetInterestsTransferFactory;
-use RicardoMartins\PagBank\Model\Request\InstallmentsFactory;
+use RicardoMartins\PagBank\Model\Installments\PlanResolver;
 
 class Interest implements InterestInterface
 {
@@ -18,19 +16,14 @@ class Interest implements InterestInterface
      * @param CartRepositoryInterface $cartRepository
      * @param CartTotalRepositoryInterface $cartTotalRepository
      * @param ConfigCc $config
-     * @param InstallmentsFactory $installmentsFactory
-     * @param GetInterestsTransferFactory $getInterestsTransferFactory
-     * @param GeneralClient $generalClient
      * @param Session $checkoutSession
      */
     public function __construct(
         private readonly CartRepositoryInterface $cartRepository,
         private readonly CartTotalRepositoryInterface $cartTotalRepository,
         private readonly ConfigCc $config,
-        private readonly InstallmentsFactory $installmentsFactory,
-        private readonly GetInterestsTransferFactory $getInterestsTransferFactory,
-        private readonly GeneralClient $generalClient,
-        private readonly Session $checkoutSession
+        private readonly Session $checkoutSession,
+        private readonly PlanResolver $planResolver
     ) {}
 
     /**
@@ -47,42 +40,47 @@ class Interest implements InterestInterface
             return __('Quote not found');
         }
 
+        $storeId = (int) $quote->getStoreId();
+        $this->planResolver->rememberCreditCardBin($creditCardBin);
+
+        if ($installment < 1 || $installment > 18) {
+            return __('Invalid number of installments. Choose an available option and try again.');
+        }
+
         try {
             $installmentsList = $this->checkoutSession->getInstallments();
         } catch (\Exception $e) {}
 
         if (!$installmentsList) {
             try {
-                $storeId = $quote->getStoreId();
-                $grandTotalAmount = $totalRepository->getGrandTotal();
-
-                $installmentsData = $this->installmentsFactory->create();
-                $installmentsData->setAmount((float) $grandTotalAmount);
-                $installmentsData->setCreditCardBin($creditCardBin);
-
-                if ($this->config->isEnabledInstallmentsLimit($storeId)) {
-                    $maxIntallments = $this->config->getInstallmentsLimit($storeId);
-                    $installmentsData->setMaxInstallments($maxIntallments);
-                }
-
-                $maxIntallmentsNoInterest = $this->config->getMaxInstallmentsNoInterest($grandTotalAmount, $storeId);
-                $installmentsData->setMaxInstallmentsNoInterest($maxIntallmentsNoInterest);
-
-                $transferObject = $this->getInterestsTransferFactory->create($installmentsData->getData());
-                $response = $this->generalClient->placeRequest($transferObject);
-                $installmentsList = reset($response['payment_methods']['credit_card']);
+                $priorInterest = (float) ($quote->getData('ricardomartins_pagbank_interest_amount') ?? 0);
+                $grandTotalAmount = $totalRepository->getGrandTotal() - $priorInterest;
+                $installmentsList = $this->planResolver->getInstallmentPlans(
+                    $storeId,
+                    (float) $grandTotalAmount,
+                    $creditCardBin
+                );
             } catch (\Exception $e) {
                 return false;
             }
         }
 
-        $interestAmount = 0;
-        foreach ($installmentsList as $installmentItem) {
-            if ($installmentItem['installments'] == $installment && !$installmentItem['interest_free']) {
-                $interestAmount = $installmentItem['amount']['fees']['buyer']['interest']['total'];
-                $interestAmount = $interestAmount / 100;
-                break;
+        if ($installment > 1 && $this->config->isEnabledInstallmentsLimit($storeId)) {
+            $maxInstallments = (int) $this->config->getInstallmentsLimit($storeId);
+            if ($installment > $maxInstallments) {
+                return __('The number of installments selected is not available for this store.');
             }
+        }
+
+        $selectedPlan = $this->planResolver->findPlan($installmentsList, $installment);
+        if ($selectedPlan === null) {
+            return __('The number of installments selected is not available for this order.');
+        }
+
+        $interestAmount = 0;
+        if (!$selectedPlan['interest_free']) {
+            $interestAmount = $selectedPlan['amount']['fees']['buyer']['interest']['total'];
+            $interestAmount = $interestAmount / 100;
         }
 
         try {
