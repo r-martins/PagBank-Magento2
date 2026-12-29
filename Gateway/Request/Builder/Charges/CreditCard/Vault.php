@@ -13,6 +13,7 @@ use RicardoMartins\PagBank\Api\Connect\PaymentMethodInterface;
 use RicardoMartins\PagBank\Api\Connect\PaymentMethodInterfaceFactory;
 use RicardoMartins\PagBank\Gateway\Config\Config;
 use RicardoMartins\PagBank\Gateway\Config\ConfigCc;
+use RicardoMartins\PagBank\Model\Installments\PlanResolver;
 
 class Vault implements BuilderInterface
 {
@@ -28,7 +29,8 @@ class Vault implements BuilderInterface
         private readonly CardInterfaceFactory $cardFactory,
         private readonly PaymentMethodInterfaceFactory $paymentMethodFactory,
         private readonly ConfigCc $config,
-        private readonly Config $gatewayConfig
+        private readonly Config $gatewayConfig,
+        private readonly PlanResolver $planResolver
     ) {}
 
     /**
@@ -60,10 +62,13 @@ class Vault implements BuilderInterface
         $gatewayToken = (string) $paymentToken->getGatewayToken();
         $isVindi = $this->gatewayConfig->isVindi($orderModel->getStoreId());
 
+        $installments = (int) $payment->getAdditionalInformation('cc_installments');
+        $this->planResolver->assertInstallmentAllowed($installments, $orderModel, $payment);
+
         $card = $this->cardFactory->create();
         $paymentMethod = $this->paymentMethodFactory->create();
         $paymentMethod->setType(PaymentMethodInterface::TYPE_CREDIT_CARD);
-        $paymentMethod->setInstallments((int) $payment->getAdditionalInformation('cc_installments'));
+        $paymentMethod->setInstallments($installments);
         $paymentMethod->setCapture(true);
 
         if ($isVindi && ctype_digit($gatewayToken)) {
